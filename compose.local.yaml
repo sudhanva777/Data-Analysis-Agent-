@@ -1,0 +1,71 @@
+name: qa-da-local
+
+# The host, database and role are fixed here so neither service uses Neon.
+x-local-url: &local-url postgresql://qa_app:${QA_LOCAL_DB_PASSWORD:?Run run-local-docker.bat first}@db:5432/qa_agent
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: qa_agent
+      POSTGRES_PASSWORD: ${QA_LOCAL_ADMIN_PASSWORD:?Missing local admin password}
+      QA_LOCAL_DB_PASSWORD: ${QA_LOCAL_DB_PASSWORD}
+    configs:
+      - source: init_role
+        target: /docker-entrypoint-initdb.d/01-role.sql
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "qa_agent"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: qa-da-agent:local
+    pull_policy: never
+    user: appuser
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: *local-url
+    volumes:
+      - ./alembic:/app/alembic:ro
+      - ./alembic.ini:/app/alembic.ini:ro
+    entrypoint: ["python", "-m", "alembic", "upgrade", "head"]
+
+  app:
+    image: qa-da-agent:local
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: *local-url
+      JWT_SECRET_KEY: ${QA_LOCAL_SIGNING_KEY:?Missing local signing key}
+      COOKIE_SECURE: "false"
+      ENABLE_OPENAPI_DOCS: "false"
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - data:/app/data
+      - logs:/app/logs
+      - outputs:/app/outputs
+
+configs:
+  init_role:
+    content: |
+      \getenv app_password QA_LOCAL_DB_PASSWORD
+      CREATE ROLE qa_app LOGIN PASSWORD :'app_password';
+      GRANT USAGE, CREATE ON SCHEMA public TO qa_app;
+
+volumes:
+  postgres:
+  data:
+  logs:
+  outputs:
