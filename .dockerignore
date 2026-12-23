@@ -1,0 +1,24 @@
+# Explicit build inputs only. Do not send local data, virtualenvs or secrets.
+**
+!requirements.txt
+!api.py
+!main.py
+!src/**/*.py
+!docker-entrypoint.sh
+!supervisord.conf
+!nginx-main.conf
+!nginx.conf
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/postcss.config.js
+!frontend/tailwind.config.js
+!frontend/.oxlintrc.json
+!frontend/public/*.svg
+!frontend/src/**/*.js
+!frontend/src/**/*.jsx
+!frontend/src/**/*.css
+!frontend/src/assets/*.svg
+!frontend/src/assets/*.png
+**/.env*

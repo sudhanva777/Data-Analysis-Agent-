@@ -1,0 +1,1 @@
+{"name":"agent-ui-checks","private":true,"type":"module","scripts":{"test":"node browser.mjs"},"devDependencies":{"playwright":"1.66.1","jsdom":"26.1.0"}}

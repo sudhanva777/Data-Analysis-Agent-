@@ -1,0 +1,17 @@
+# Explicit build inputs only.
+**
+!nginx.conf
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+!postcss.config.js
+!tailwind.config.js
+!.oxlintrc.json
+!public/*.svg
+!src/**/*.js
+!src/**/*.jsx
+!src/**/*.css
+!src/assets/*.svg
+!src/assets/*.png
+**/.env*
